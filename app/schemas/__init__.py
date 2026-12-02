@@ -1,9 +1,21 @@
-# from app.schemas.note import NoteCreate, NoteRead, NoteUpdate
+from app.schemas.note import (
+     NoteCreate, 
+     NoteRead, 
+     NoteUpdate, 
+     NoteTrashRead, 
+) 
 
-# __all__ = ["NoteCreate", "NoteRead", "NoteUpdate"]
+from app.schemas.user import (
+     Token, 
+     UserCreate, 
+     UserRead, 
+) 
 
-
-from app.schemas.note import NoteCreate, NoteRead, NoteUpdate
-from app.schemas.user import Token, UserCreate, UserRead
-
-__all__ = ["NoteCreate", "NoteRead", "NoteUpdate", "Token", "UserCreate", "UserRead"]
+__all__ = ( 
+    "NoteCreate", 
+    "NoteRead", 
+    "NoteTrashRead", 
+    "Token", 
+    "UserCreate", 
+    "UserRead", 
+)                                                                                                           
