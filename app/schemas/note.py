@@ -28,4 +28,4 @@ class NoteRead(NoteBase):
     updated_at: datetime
 
 class NoteTrashRead(NoteRead):
-    deleted_at: datetime | None
+    deleted_at: datetime 
