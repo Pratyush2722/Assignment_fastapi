@@ -25,11 +25,20 @@ def permanently_delete_note(
     user: User,
     note_id: int,
 ) -> Note:
-    note = get_deleted_note(
-        db,
-        user,
-        note_id,
-    )   
+    note = db.get(Note, note_id) 
+    
+    if note is None or note.user_id != user.id: 
+        raise HTTPException( 
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="Note not found", 
+        ) 
+    
+    if note.deleted_at is None: 
+        raise HTTPException( 
+            status_code=status.HTTP_409_CONFLICT, 
+            detail="Note is still alive"
+        )
+    
     db.delete(note)
     db.commit()
 
@@ -121,16 +130,38 @@ def restore_note(
     user: User,
     note_id: int,
 ) -> Note:
-    note = get_deleted_note(
-        db,
-        user,
-        note_id,
-    )
+    note = db.get(Note, note_id) 
+    
+    if note is None or note.user_id != user.id: 
+        raise HTTPException( 
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="Note not found", 
+        ) 
+    
+    if note.deleted_at is None: 
+        raise HTTPException( 
+            status_code=status.HTTP_409_CONFLICT, 
+            detail="Note is not in trash", 
+        )
+    
     note.deleted_at = None
     db.commit()
     db.refresh(note)
     return note
 
+def empty_trash( 
+    db: Session, 
+    user: User, 
+) -> None: 
+    stmt = select(Note).where( 
+        Note.user_id == user.id, 
+        Note.deleted_at.is_not(None), 
+    ) 
+    
+    notes = list(db.scalars(stmt)) 
+    for note in notes: 
+        db.delete(note) 
+        db.commit()
 
 def list_deleted_notes(
     db: Session,

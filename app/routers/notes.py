@@ -20,6 +20,16 @@ def list_notes(db: SessionDep, user: CurrentUser):
 def list_deleted_notes(db: SessionDep, user: CurrentUser):
     return note_service.list_deleted_notes(db, user)
 
+@router.delete("/trash", status_code=status.HTTP_204_NO_CONTENT)
+def empty_trash(
+    db: SessionDep,
+    user: CurrentUser,
+) -> None:
+    note_service.empty_trash(
+        db, 
+        user,
+    )
+
 @router.post("", response_model=NoteRead, status_code=status.HTTP_201_CREATED)
 def create_note(payload: NoteCreate, db: SessionDep, user: CurrentUser):
     return note_service.create_note(db, user, payload)
@@ -49,6 +59,8 @@ def delete_note(
     user: CurrentUser,
 ) -> None:
     note_service.delete_note(db, user, note_id)
+
+
 
 @router.post(
     "/{note_id}/restore",
